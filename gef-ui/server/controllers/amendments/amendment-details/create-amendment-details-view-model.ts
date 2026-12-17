@@ -1,0 +1,55 @@
+// 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+import { PortalFacilityAmendmentWithUkefId, ROLES, DATE_FORMATS, PORTAL_AMENDMENT_STATUS } from '@ukef/dtfs2-common';
+import { format, fromUnixTime } from 'date-fns';
+import { AmendmentDetailsViewModel } from '../../../types/view-models/amendments/amendment-details-view-model';
+import { Deal } from '../../../types/deal';
+import { Facility } from '../../../types/facility';
+import { mapAmendmentToAmendmentSummaryListParams } from '../helpers/amendment-summary-view-model.helper';
+
+/**
+ * Create the amendment details page view model
+ * returns amendment details view model including backlink url
+ * @param createCheckYourAnswersViewModelParams
+ * @param createCheckYourAnswersViewModelParams.amendment - the amendment
+ * @param createCheckYourAnswersViewModelParams.deal - the deal
+ * @param createCheckYourAnswersViewModelParams.facility - the facility
+ * @param createCheckYourAnswersViewModelParams.userRoles - the user roles
+ * @returns amendment details view model
+ */
+export const createAmendmentDetailsViewModel = ({
+  amendment,
+  deal,
+  facility,
+  userRoles,
+  banner,
+}: {
+  amendment: PortalFacilityAmendmentWithUkefId;
+  deal: Deal;
+  facility: Facility;
+  userRoles: string[];
+  banner?: boolean;
+}): AmendmentDetailsViewModel => {
+  const canSubmitFacilityAmendmentToChecker = userRoles.includes(ROLES.MAKER) && amendment.status === PORTAL_AMENDMENT_STATUS.FURTHER_MAKERS_INPUT_REQUIRED;
+  const submitAmendment = userRoles.includes(ROLES.CHECKER);
+
+  const dealId = deal._id;
+  const facilityId = facility._id;
+
+  const effectiveDate = amendment.effectiveDate ? format(fromUnixTime(amendment.effectiveDate), DATE_FORMATS.D_MMMM_YYYY) : '';
+  const amendmentSummaryListParams = mapAmendmentToAmendmentSummaryListParams(amendment, facility, canSubmitFacilityAmendmentToChecker);
+
+  return {
+    userRoles,
+    exporterName: deal.exporter.companyName,
+    facilityType: facility.type,
+    submitAmendment,
+    dealId,
+    facilityId,
+    amendmentId: amendment.amendmentId,
+    effectiveDate,
+    banner,
+    canSubmitFacilityAmendmentToChecker,
+    previousPage: `/gef/application-details/${dealId}`,
+    amendmentSummaryListParams,
+  };
+};

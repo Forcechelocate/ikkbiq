@@ -1,0 +1,42 @@
+// 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+import { getEpochMs } from '@ukef/helpers';
+import { CURRENCY } from '@ukef/constants/currency';
+import { GEF_FACILITY_TYPE } from '@ukef/constants';
+
+export const MOCK_FACILITY = {
+  _id: '507f1f77bcf86cd799439011',
+  dealId: '507f1f77bcf86cd799439012',
+  coverEndDate: new Date(2022, 1, 1).toISOString(),
+  issueDate: new Date(2022, 1, 1).toISOString(),
+  monthsOfCover: 5,
+  type: GEF_FACILITY_TYPE.CASH,
+  details: ['Mock detail 1', 'Mock detail 2'],
+  detailsOther: 'Mock other detail',
+  coverPercentage: 5,
+  interestPercentage: 0.05,
+  createdAt: getEpochMs(),
+  updatedAt: getEpochMs(),
+  ukefFacilityId: '0000001',
+  dayCountBasis: 1,
+  canResubmitIssuedFacilities: true,
+  unissuedToIssuedByMaker: undefined,
+  isUsingFacilityEndDate: true,
+  facilityEndDate: undefined,
+  bankReviewDate: undefined,
+  hasBeenIssued: true,
+  shouldCoverStartOnSubmission: true,
+  coverStartDate: new Date(2022, 1, 1).toISOString(),
+  name: 'Mock Facility Name',
+  paymentType: 'Monthly',
+  ukefExposure: 1000,
+  guaranteeFee: 0.01,
+  currency: {
+    id: CURRENCY.GBP,
+  },
+  value: 10000,
+  submittedAsIssuedDate: null,
+  feeType: 'Cash',
+  feeFrequency: '5',
+  coverDateConfirmed: true,
+  hasBeenIssuedAndAcknowledged: true,
+};

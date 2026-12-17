@@ -1,0 +1,34 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+import express from 'express';
+import startRoutes from './start';
+import loginRoutes from './login';
+import dashboardRoutes from './dashboard';
+import contractRoutes from './contract';
+import eligibilityRoutes from './contract/eligibility';
+import footerRoutes from './footer.route';
+import { adminRouter } from './admin';
+import userRoutes from './user';
+import feedbackRoutes from './feedback';
+import schemeTypeRoutes from './scheme-type';
+import portalRoutes from './reports.route';
+import { staticRouter } from './static';
+import utilisationReportServiceRoutes from './utilisation-report-service';
+import defaultRoute from './default';
+
+export const router = express.Router();
+
+router.use('/', startRoutes);
+router.use('/', loginRoutes);
+router.use('/', dashboardRoutes);
+router.use('/', contractRoutes);
+router.use('/', eligibilityRoutes);
+router.use('/', footerRoutes);
+router.use('/', adminRouter);
+router.use('/', userRoutes);
+router.use('/', feedbackRoutes);
+router.use('/', schemeTypeRoutes);
+router.use('/', portalRoutes);
+router.use('/', feedbackRoutes);
+router.use('/', staticRouter);
+router.use('/', utilisationReportServiceRoutes);
+router.use('/', defaultRoute);

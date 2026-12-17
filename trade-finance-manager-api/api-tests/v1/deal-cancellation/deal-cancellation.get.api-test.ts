@@ -1,0 +1,83 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+import { AnyObject, TFM_DEAL_CANCELLATION_STATUS, TEAM_IDS, TfmDealCancellationWithStatus } from '@ukef/dtfs2-common';
+import { ObjectId } from 'mongodb';
+import { createApi } from '../../api';
+import app from '../../../server/createApp';
+import { initialiseTestUsers } from '../../api-test-users';
+import { TestUser } from '../../types/test-user';
+import { getTfmDealCancellationUrl } from './get-cancellation-url';
+
+const getDealCancellationMock = jest.fn() as jest.Mock<Promise<TfmDealCancellationWithStatus>>;
+
+jest.mock('../../../server/v1/api', () => ({
+  ...jest.requireActual<AnyObject>('../../../server/v1/api'),
+  getDealCancellation: () => getDealCancellationMock(),
+}));
+
+const originalProcessEnv = { ...process.env };
+const { as, get } = createApi(app);
+
+const validId = new ObjectId().toString();
+
+describe('/v1/deals/:id/cancellation', () => {
+  let testUsers: Awaited<ReturnType<typeof initialiseTestUsers>>;
+  let aPimUser: TestUser;
+
+  describe('GET /v1/deals/:id/cancellation', () => {
+    beforeEach(() => {
+      jest.resetAllMocks();
+    });
+
+    beforeAll(async () => {
+      testUsers = await initialiseTestUsers(app);
+      aPimUser = testUsers().withTeam(TEAM_IDS.PIM).one();
+    });
+
+    afterAll(() => {
+      jest.restoreAllMocks();
+      process.env = originalProcessEnv;
+    });
+
+    it('returns a 401 response when user is not authenticated', async () => {
+      // Arrange
+      const url = getTfmDealCancellationUrl({ id: validId });
+
+      // Act
+      const response = await get(url);
+
+      // Assert
+      expect(response.status).toEqual(401);
+    });
+
+    it('returns a 400 response when the id path param is invalid', async () => {
+      // Arrange
+      const url = getTfmDealCancellationUrl({ id: 'invalid' });
+
+      // Act
+      const response = await as(aPimUser).get(url);
+
+      // Assert
+      expect(response.status).toEqual(400);
+    });
+
+    it('returns the deal cancellation object for an authenticated user', async () => {
+      // Arrange
+      const dealCancellation: TfmDealCancellationWithStatus = {
+        status: TFM_DEAL_CANCELLATION_STATUS.DRAFT,
+        reason: 'Test Reason',
+        bankRequestDate: new Date().valueOf(),
+        effectiveFrom: new Date().valueOf(),
+      };
+
+      jest.mocked(getDealCancellationMock).mockResolvedValue(dealCancellation);
+      const url = getTfmDealCancellationUrl({ id: validId });
+
+      // Act
+      const response = await as(aPimUser).get(url);
+
+      // Assert
+      expect(response.status).toEqual(200);
+      expect(response.body).toEqual(dealCancellation);
+    });
+  });
+});

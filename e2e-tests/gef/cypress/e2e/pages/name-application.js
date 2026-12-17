@@ -1,0 +1,8 @@
+// 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+export const nameApplication = {
+  internalRef: () => cy.get('[data-cy="internal-ref"]'),
+  additionalRef: () => cy.get('[data-cy="additional-ref"]'),
+  formError: () => cy.get('[data-cy="internal-ref-error"]'),
+  firstErrorLink: () => cy.get('[data-cy="error-summary"]').first('a'),
+  applicationDetailsPage: () => cy.get('[data-cy="application-details-page"]'),
+};

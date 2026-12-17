@@ -1,0 +1,86 @@
+{% extends "index.njk" %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% block pageTitle -%}
+  New facility value
+{%- endblock %}
+
+{% block content %}
+  {% if errors %}
+    {{ govukErrorSummary({
+      titleText: "There is a problem",
+      errorList: errors.errorSummary,
+      attributes: {
+        "data-cy": "error-summary"
+      },
+      classes: "govuk-!-margin-top-4 govuk-!-margin-bottom-4"
+    }) }}
+  {% endif %}
+
+  {{ govukBackLink({
+    text: "Back",
+    href: previousPage,
+    attributes: {
+      "data-cy": "back-link"
+    }
+  }) }}
+
+  <div class="govuk-grid-row govuk-!-margin-bottom-3">
+    <div class="govuk-grid-column-three-quarters">
+      <form method="post">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+        <input type="hidden" name="previousPage" value="{{ previousPage }}">
+
+        <h1 class="govuk-label-wrapper">
+          <span class="govuk-caption-l" data-cy="heading-caption">
+            {{ exporterName }}, {{ facilityType }} facility
+          </span>
+          <label class="govuk-heading-xl govuk-!-margin-bottom-6 govuk-!-margin-top-1" data-cy="page-heading" for="facilityValue">
+            New facility value
+          </label>
+        </h1>
+
+        {{ govukInput({
+          id: "facilityValue",
+          classes: "govuk-input--width-10",
+          name: "facilityValue",
+          value: facilityValue,
+          spellcheck: false,
+          prefix: {
+            text: currencySymbol,
+            attributes: {
+              "data-cy": "facility-value-prefix"
+            }
+          },
+          attributes: {
+            "data-cy": "facility-value",
+            'data-mask': "currency"
+          },
+          errorMessage: errors and errors.fieldErrors.facilityValue and {
+            text: errors.fieldErrors.facilityValue.text,
+            attributes: {
+              'data-cy': 'facility-value-inline-error'
+            }
+          }
+        }) }}
+
+        <div class="govuk-button-group">
+          {{ govukButton({
+            text: "Continue",
+            attributes: {
+              "data-cy": "continue-button"
+            }
+          }) }}
+          
+          {% if canMakerCancelAmendment %}
+            <a href="{{ cancelUrl }}"  data-cy="cancel-link" class="govuk-link">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+{% endblock %}

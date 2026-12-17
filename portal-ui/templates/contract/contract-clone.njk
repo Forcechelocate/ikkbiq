@@ -1,0 +1,114 @@
+{% extends "index.njk" %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+
+{% block pageTitle -%}
+  Clone Deal - {{ additionalRefName }}
+{%- endblock %}
+
+{% block content %}
+
+  {% if validationErrors.count %}
+    {{
+      govukErrorSummary({
+        titleText: "There is a problem",
+        errorList: validationErrors.summary
+      })
+    }}
+  {% endif %}
+
+  <h1 class="govuk-heading-l">Clone Deal {{ additionalRefName }}</h1>
+
+  <form method="POST" autocomplete="off">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <div class="govuk-grid-row">
+
+      <div class="govuk-grid-column-one-half">
+
+        <div class="govuk-form-group govuk-character-count" data-module="govuk-character-count" data-maxlength="30">
+          {{ govukInput({
+            label: {
+              text: "Bank deal ID"
+            },
+            hint: {
+              text: "It's not possible to change this later.",
+              attributes: {
+                "data-cy": "bank-supply-contract-id-hint"
+              }
+            },
+            id: "bankInternalRefName",
+            name: "bankInternalRefName",
+            value: bankInternalRefName,
+            classes: "govuk-!-width-one-half govuk-!-margin-bottom-1 govuk-js-character-count",
+            attributes: {
+              "data-cy": "bank-supply-contract-id",
+              "maxlength": "20"
+            },
+            errorMessage: validationErrors.errorList.bankInternalRefName
+          }) }}
+
+          <span id="bankInternalRefName-info" class="govuk-hint govuk-character-count__message" aria-live="polite" data-cy="bankInternalRefName-count">
+            You can enter up to 20 characters
+          </span>
+        </div>
+
+        <div class="govuk-form-group govuk-character-count" data-module="govuk-character-count" data-maxlength="100">
+          {{ govukInput({
+            label: {
+              text: "Bank deal name"
+            },
+            id: "additionalRefName",
+            name: "additionalRefName",
+            value: additionalRefName,
+            classes: "govuk-!-width-one-half govuk-!-margin-bottom-1 govuk-js-character-count",
+            attributes: {
+              "data-cy": "bank-supply-contract-name",
+              "maxlength": "100"
+            },
+            errorMessage: validationErrors.errorList.additionalRefName
+          }) }}
+
+          <span id="additionalRefName-info" class="govuk-hint govuk-character-count__message" aria-live="polite" data-cy="additionalRefName-count">
+            You can enter up to 100 characters
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+    {{ govukRadios({
+      classes: "govuk-radios--inline",
+      idPrefix: "cloneTransactions",
+      name: "cloneTransactions",
+      fieldset: {
+        legend: {
+          text: "Do you want to clone this deal with transactions?",
+          isPageHeading: true,
+          classes: "govuk-fieldset__legend"
+        }
+      },
+      items: [
+        {
+          value: "true",
+          text: "Yes",
+          attributes: {
+            "data-cy": "clone-transactions"
+          }
+        },
+        {
+          value: "false",
+          text: "No"
+        }
+      ],
+      errorMessage: validationErrors.errorList.cloneTransactions
+    }) }}
+
+    <button class="govuk-button" data-module="govuk-button" data-cy="submit-button">
+      Clone
+    </button>
+
+  </form>
+
+{% endblock %}
+

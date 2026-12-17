@@ -1,0 +1,5 @@
+const { REGEX } = require('@ukef/dtfs2-common');
+
+exports.UK_POSTCODE = REGEX.UK_POSTCODE;
+exports.INDUSTRY_SECTOR_ID = REGEX.INDUSTRY_SECTOR_ID;
+exports.COUNTRY_CODE = REGEX.COUNTRY_CODE;

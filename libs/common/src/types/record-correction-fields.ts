@@ -1,0 +1,18 @@
+// 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+export type RecordCorrectionFields = {
+  facilityId: string;
+  correctionId: number;
+  feeRecordId: number;
+  exporter: string;
+  formattedReasons: string;
+  formattedDateSent: string;
+  formattedOldRecords: string;
+  formattedCorrectRecords: string;
+  isCompleted: boolean;
+  bankTeamName: string;
+  bankTeamEmails: string[];
+  additionalInfo: string;
+  formattedBankCommentary: string;
+  formattedDateReceived: string;
+  formattedRequestedByUser: string;
+};

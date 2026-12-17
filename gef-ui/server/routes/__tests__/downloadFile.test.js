@@ -1,0 +1,25 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+import { validateToken } from '../../middleware';
+
+const getSpy = jest.fn();
+jest.doMock('express', () => ({
+  Router() {
+    return {
+      get: getSpy,
+    };
+  },
+}));
+
+describe('routes/file', () => {
+  beforeEach(() => {
+    require('../downloadFile');
+  });
+
+  afterEach(() => {
+    jest.resetAllMocks();
+  });
+
+  it('Sets up all routes', () => {
+    expect(getSpy).toHaveBeenCalledWith('/file/:fileId', [validateToken, expect.any(Function)], expect.any(Function));
+  });
+});

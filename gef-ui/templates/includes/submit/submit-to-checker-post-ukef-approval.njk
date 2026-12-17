@@ -1,0 +1,12 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+<h2 class="govuk-heading-l" data-cy="submit-heading">
+  Submit
+</h2>
+
+{{ govukButton({
+  text: "Submit to be checked at your bank",
+  attributes: {
+    'data-cy': 'submit-ukef-approved-application-to-checker'
+  }
+}) }}

@@ -1,0 +1,121 @@
+{% from "govuk/components/tabs/macro.njk" import govukTabs %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% import "./_macros/premium-payments-table.njk" as premiumPaymentsTable %}
+{% import "./_macros/keying-sheet-table.njk" as keyingSheetTable %}
+{% import "./_macros/payment-details-table.njk" as paymentDetailsTable %}
+{% import './_macros/payment-details-filters-panel.njk' as paymentDetailsFiltersPanel %}
+{% import './_macros/payment-details-filters-action-bar.njk' as paymentDetailsFiltersActionBar %}
+{% import './_macros/utilisation-table.njk' as utilisationTable %}
+{% import './_macros/record-correction-table.njk' as recordCorrectionTable %}
+
+{% extends "index.njk" %}
+
+{% set userCanEdit = user | userIsInTeam(['PDC_RECONCILE']) %}
+{% set hasErrors = premiumPayments.tableDataError or premiumPayments.filterError or paymentDetails.filterErrors.errorSummary | length %}
+
+{% block pageTitle %}
+  {{ (bank.name + ', ' + formattedReportPeriod) | formatPageTitle(hasErrors) }}
+{% endblock %}
+
+{% set premiumPaymentsHtml %}
+  {% include "./partials/premium-payments-html.njk" %}
+{% endset %}
+
+{% set keyingSheetHtml %}
+  {% include "./partials/keying-sheet-html.njk" %}
+{% endset %}
+
+{% set paymentDetailsHtml %}
+  {% include "./partials/payment-details-html.njk" %}
+{% endset %}
+
+{% set utilisationHtml %}
+  {% include "./partials/utilisation-html.njk" %}
+{% endset %}
+
+{% set recordCorrectionLogHtml %}
+  {% include "./partials/record-correction-log-html.njk" %}
+{% endset %}
+
+{% set itemsArray = 
+  [
+    {
+      label: "Premium payments",
+      id: "premium-payments",
+      panel: {
+        html: premiumPaymentsHtml
+      },
+      attributes: {
+        'data-cy': 'bank-report-tab-premium-payments'
+      }
+    },
+    {
+      label: "Keying sheet",
+      id: "keying-sheet",
+      panel: {
+        html: keyingSheetHtml
+      },
+      attributes: {
+        'data-cy': 'bank-report-tab-keying-sheet'
+      }
+    },
+    {
+      label: "Payment details",
+      id: "payment-details",
+      panel: {
+        html: paymentDetailsHtml
+      },
+      attributes: {
+        'data-cy': 'bank-report-tab-payment-details'
+      }
+    },
+    {
+      label: "Utilisation",
+      id: "utilisation",
+      panel: {
+        html: utilisationHtml
+      },
+      attributes: {
+        'data-cy': 'bank-report-tab-utilisation'
+      }
+    }
+  ]
+%}
+
+{% set itemsArray = (itemsArray.push({
+  label: "Record correction log",
+  id: "record-correction-log",
+  panel: {
+    html: recordCorrectionLogHtml
+  },
+  attributes: {
+    'data-cy': 'bank-report-tab-record-correction-log'
+  }
+}), itemsArray) %}
+
+{% block content %}
+  <div class="govuk-grid-row govuk-!-padding-top-7">
+    <div class="govuk-grid-column-full">
+      <h1 class="govuk-heading-xl govuk-!-margin-bottom-6" data-cy="utilisation-report-reconciliation-for-report-heading">
+        {{ bank.name }}
+      </h1>
+      <h2 class="govuk-heading-l" data-cy="report-period-heading">{{ formattedReportPeriod }}</h2>
+
+      <div class="ukef-tabs--no-border">
+        {{ govukTabs({
+          items: itemsArray
+        }) }}
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block sub_content %}{% endblock %}
+
+{% block page_scripts %}
+  <script src="/assets/js/enableSelectAllTableCheckbox.js" type="module" integrity="sha512-4hG1zoiZ7XoMsBfyoplKOnyW/uffNf2Tm+hxjio7i1ruYp4qh6Iwm+y+iXQf6ATVdtP73XGGOPlG4z7W5HvbNQ==" crossorigin="anonymous"></script>
+  <script src="/assets/js/mojFilterHide.js" type="module" integrity="sha512-5Pfsj+CNAYtSHDok8ChI5fuDO4DPL68wqGYC/gO3J8JzeFajM3tV80Lo8GJrBYLtUbNEjLkPmXzbVfASshnTZw==" crossorigin="anonymous"></script>
+{% endblock %}

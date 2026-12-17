@@ -1,0 +1,84 @@
+// 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+import { ObjectId } from 'mongodb';
+import { MOCK_EMAIL } from '@ukef/dtfs2-common/test-helpers';
+
+import { getUserById } from '.';
+import { mongoDbClient } from '../../drivers/db-client';
+
+const findOneMock = jest.fn();
+const getCollectionMock = jest.fn();
+
+const userId = new ObjectId();
+
+describe('getUserById', () => {
+  beforeEach(() => {
+    findOneMock.mockReset();
+    getCollectionMock.mockReset();
+
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    getCollectionMock.mockResolvedValue({
+      findOne: findOneMock,
+    });
+    jest.spyOn(mongoDbClient, 'getCollection').mockImplementation(getCollectionMock);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("should call getCollection with 'users'", async () => {
+    // Arrange
+    findOneMock.mockResolvedValue({ _id: userId, email: MOCK_EMAIL });
+
+    // Act
+    await getUserById(userId.toString());
+
+    // Assert
+    expect(getCollectionMock).toHaveBeenCalledWith('users');
+  });
+
+  it('should call findOne with the correct parameters', async () => {
+    // Arrange
+    findOneMock.mockResolvedValue({ _id: userId, email: MOCK_EMAIL });
+
+    // Act
+    await getUserById(userId.toString());
+
+    // Assert
+    expect(findOneMock).toHaveBeenCalledWith({ _id: { $eq: userId } });
+  });
+
+  it('should return the user when found', async () => {
+    // Arrange
+    const mockUser = { _id: userId, email: MOCK_EMAIL };
+    findOneMock.mockResolvedValue(mockUser);
+
+    // Act
+    const result = await getUserById(userId.toString());
+
+    // Assert
+    expect(result).toEqual(mockUser);
+  });
+
+  it('should return null when no user is found for the provided id', async () => {
+    // Arrange
+    findOneMock.mockResolvedValue(null);
+
+    // Act & Assert
+    const result = await getUserById(userId.toString());
+
+    expect(result).toBeNull();
+  });
+
+  it('should call console.error and rethrow if a database error occurs', async () => {
+    // Arrange
+    const errorMessage = 'Database error';
+    findOneMock.mockRejectedValue(new Error(errorMessage));
+
+    // Act & Assert
+    await expect(getUserById(userId.toString())).rejects.toThrow(errorMessage);
+
+    expect(console.error).toHaveBeenCalledWith('Error fetching user by id %s: %o', userId.toString(), new Error(errorMessage));
+  });
+});

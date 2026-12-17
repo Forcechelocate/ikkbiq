@@ -1,0 +1,3 @@
+// 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+var DTFS_PORTAL;!function(){const e=document.getElementById("riskMarginFee"),n=document.getElementById("interestMarginFee"),t=document.getElementById("guaranteeFeePayableByBank"),a=e||n;a&&a.addEventListener("blur",()=>{!function(){const e=(.9*a.value).toLocaleString("en",{minimumFractionDigits:4});t.value=e}()}),(DTFS_PORTAL=void 0===DTFS_PORTAL?{}:DTFS_PORTAL).guaranteeFeePayableByBank={}}();
+//# sourceMappingURL=guaranteeFeePayableByBank.js.map

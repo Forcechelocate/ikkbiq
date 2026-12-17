@@ -1,0 +1,110 @@
+{% from "moj/components/banner/macro.njk" import mojBanner %}
+
+{% if displayComments %}
+  <header data-cy="application-preview-page">
+    {% set bannerHtml %}
+
+    {% if hasReadyForCheckerAmendments or hasFurtherMakersInputAmendments %}
+      <div class="govuk-!-margin-bottom-6">
+        {% if hasReadyForCheckerAmendments %}
+          <h3 data-cy="amendment-details-header-ready-for-checkers">{{ readyForCheckerAmendmentStatusHeading }}</h3>
+
+          <ul class="govuk-list govuk-list--bullet">
+          {% for amendment in readyForCheckerAmendmentDetailsUrlAndText %}
+            <li>
+              <a href="{{ amendment.amendmentDetailsUrl }}" class="govuk-link" data-cy="amendment-details-ready-for-checker-{{ loop.index }}">{{ amendment.text }}</a>
+            </li>
+          {% endfor %}
+          </ul>
+        {% endif %}
+
+        {% if hasFurtherMakersInputAmendments %}
+          <h3 data-cy="amendment-details-header-further-makers-input">{{ furtherMakersInputAmendmentStatusHeading }}</h3>
+
+          <ul class="govuk-list govuk-list--bullet">
+            {% for amendment in furtherMakersInputAmendmentDetailsUrlAndText %}
+              <li>
+                <a href="{{ amendment.amendmentDetailsUrl }}" class="govuk-link" data-cy="amendment-details-further-makers-input-{{ loop.index }}">{{ amendment.text }}</a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% endif %}
+
+
+    {% if renderReviewDecisionLink %}
+      <div class="govuk-!-margin-bottom-0" data-cy="ukef-review">
+        <a href="/gef/application-details/{{ dealId }}/review-decision" class="govuk-link" data-cy="ukef-review-link">Review UKEF decision</a>
+      </div>
+    {% endif %}
+
+    {% if canIssueFacilities %}
+      <h3 data-cy="update-unissued-header">Update facility stage for unissued facilities</h3>
+
+      <div class="govuk-!-margin-bottom-6">
+        <a href="/gef/application-details/{{ dealId }}/unissued-facilities" class="govuk-link" data-cy="update-unissued-link">View unissued facilities</a>
+      </div>
+    {% endif %}
+
+    {% if canResubmitIssueFacilities %}
+      {% if applicationType !== "Manual Inclusion Application" %}
+        {% if status === "Further Maker\'s input required" %}
+          <h2 data-cy="update-unissued-stage">Change facility details</h2>
+        {% else %}
+          <h2 data-cy="update-unissued-stage">Review facility stage</h2>
+        {% endif %}
+      {% else %}
+        {% if status === "Ready for Checker\'s approval" %}
+          <h2 data-cy="update-mia-stage">Check manual inclusion application before submitting to UKEF</h2>
+        {% endif %}
+      {% endif %}
+
+      <strong data-cy="changed-unissued-header">The following facility stages have been updated to issued:</strong>
+
+      <div class="govuk-!-margin-bottom-6" data-cy="unissued-to-issued-facilities-list">
+        {% for facility in resubmitIssuedFacilities %}
+          <p>{{ facility.name }}</p>
+        {% endfor %}
+      </div>
+    {% else %}
+      {% if applicationType === "Manual Inclusion Application" %}
+        {% if status === "Ready for Checker's approval" %}
+          <h2 data-cy="update-mia-stage">Check manual inclusion application before submitting to UKEF</h2>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+
+    {% if ukefDecisionAccepted %}
+      {% if ukefDecision[0].decision == 'Accepted by UKEF (without conditions)' %}
+        <strong>You are proceeding with UKEF cover</strong>
+      {% elif ukefDecision[0].decision == 'Accepted by UKEF (with conditions)' %}
+
+        {% if applicationStatus == "Ready for Checker\'s approval" %}
+          <strong data-cy="accept-mia-conditions">You are accepting the following conditions:</strong>
+        {% else %}
+          <strong data-cy="accept-mia-conditions">You are proceeding with UKEF cover and accepting the following conditions:</strong>
+        {% endif %}
+
+        <p>{{ ukefDecision[0].text }}</p>
+      {% endif %}
+    {% endif %}
+
+    <div class="govuk-!-margin-top-3" data-cy="latest-comment">
+      {% for comment in comments %}
+        <strong>Comments from {{ comment.firstname }}
+          {{ comment.surname }}</strong>
+        <p>{{ comment.createdAt | localiseTimestamp('dd MMM yyyy h:mmaaa', timezone) }}</p>
+        <p>{{ comment.comment }}</p>
+      {% endfor %}
+    </div>
+
+    {% endset %}
+
+    {{ mojBanner({
+      type: 'no-icon',
+      html: bannerHtml
+    }) }}
+  </header>
+
+{% endif %}

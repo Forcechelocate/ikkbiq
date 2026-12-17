@@ -1,0 +1,303 @@
+import { DEAL_WITH_TEST_BUYER_NAME_VARS, DEAL_WITH_TEST_SUPPLIER_NAME_VARS, DEAL_WITH_TEST_MIN_SUBMISSION_TYPE_VARS } from '@ukef/dtfs2-common/test-helpers';
+import relative from '../../relativeURL';
+import { tfmPages as pages } from '../../pages';
+import { primaryNavigation } from '../../partials';
+import { T1_USER_1, BANK1_MAKER1 } from '../../../../../e2e-fixtures';
+import { FACILITY_TYPE, DEAL_TYPE, ALIAS_KEY } from '../../../fixtures/constants';
+import { MOCK_APPLICATION_AIN } from '../../../fixtures/mock-gef-deals';
+import { aliasSelector } from '../../../../../support/alias-selector';
+import { anUnissuedCashFacility } from '../../../../../e2e-fixtures/mock-gef-facilities';
+
+const { format } = require('date-fns');
+
+context('User can view and filter multiple deals', () => {
+  let ALL_SUBMITTED_DEALS = [];
+  const ALL_FACILITIES = [];
+
+  // one GEF deal
+  const MOCK_GEF_DEAL_AIN = MOCK_APPLICATION_AIN;
+
+  before(() => {
+    cy.deleteTfmDeals();
+
+    cy.loadData('deal-search');
+
+    cy.listAllDeals(BANK1_MAKER1).then((deals) => {
+      cy.submitManyDeals(deals, T1_USER_1);
+
+      cy.get(aliasSelector(ALIAS_KEY.SUBMIT_MANY_DEALS)).then((submittedDeals) => {
+        ALL_SUBMITTED_DEALS = submittedDeals;
+
+        submittedDeals.forEach((deal) => {
+          const { dealSnapshot } = deal;
+
+          if (dealSnapshot.facilities && dealSnapshot.facilities.length) {
+            ALL_FACILITIES.push(...dealSnapshot.facilities);
+          }
+        });
+      });
+    });
+
+    cy.insertOneGefDeal(MOCK_GEF_DEAL_AIN, BANK1_MAKER1).then((insertedDeal) => {
+      const dealId = insertedDeal._id;
+      cy.updateGefDeal(dealId, MOCK_GEF_DEAL_AIN, BANK1_MAKER1);
+
+      cy.createGefFacilities(dealId, [anUnissuedCashFacility()], BANK1_MAKER1);
+
+      cy.submitDeal(dealId, DEAL_TYPE.GEF, T1_USER_1);
+      cy.get(aliasSelector(ALIAS_KEY.SUBMIT_DEAL)).then((submittedDeal) => {
+        ALL_SUBMITTED_DEALS.push(submittedDeal);
+      });
+    });
+  });
+
+  beforeEach(() => {
+    cy.login(T1_USER_1);
+    cy.url().should('eq', relative('/deals/0'));
+  });
+
+  after(() => {
+    ALL_FACILITIES.forEach(({ _id }) => {
+      cy.deleteFacility(_id, BANK1_MAKER1);
+    });
+    cy.deleteTfmDeals();
+  });
+
+  it('should render all deals by default with correct fields in table', () => {
+    const TOTAL_DEALS = ALL_SUBMITTED_DEALS.length;
+    pages.dealsPage.dealsTableRows().should('have.length', TOTAL_DEALS);
+
+    cy.assertText(pages.dealsPage.heading(), 'All deals');
+
+    // test that one deal has correct fields displayed
+    const { _id, dealSnapshot, tfm } = ALL_SUBMITTED_DEALS[0];
+
+    const row = pages.dealsPage.dealsTable.row(_id);
+
+    cy.assertText(row.dealLinkText(), dealSnapshot.details.ukefDealId);
+    cy.assertText(row.product(), tfm.product);
+    cy.assertText(row.submissionType(), dealSnapshot.submissionType);
+    cy.assertText(row.exporterName(), dealSnapshot.exporter.companyName);
+    cy.assertText(row.buyerName(), dealSnapshot.submissionDetails['buyer-name']);
+    cy.assertText(row.bank(), dealSnapshot.bank.name);
+    cy.assertText(row.stage(), tfm.stage);
+    cy.assertText(row.dateReceived(), format(new Date(), 'd MMM yyyy'));
+  });
+
+  describe('search input accessibility', () => {
+    it('should render a label for the search input', () => {
+      pages.dealsPage.searchFormLabel().should('exist');
+    });
+
+    it('should visually hide the search input label', () => {
+      pages.dealsPage.searchFormLabel().should('have.class', 'govuk-visually-hidden');
+    });
+
+    it('should render the search input label text', () => {
+      cy.assertText(pages.dealsPage.searchFormLabel(), 'Search deals');
+    });
+  });
+
+  it('search/filter by ukefDealId - BSS/EWCS', () => {
+    const aUkefDealId = ALL_SUBMITTED_DEALS[2].dealSnapshot.details.ukefDealId;
+
+    const searchString = aUkefDealId;
+
+    const bssDealsWithUkefDealId = ALL_SUBMITTED_DEALS.filter(
+      (deal) => deal.dealSnapshot.details?.ukefDealId === searchString || deal.dealSnapshot.ukefDealId === searchString,
+    );
+
+    const expectedLength = bssDealsWithUkefDealId.length;
+
+    cy.keyboardInput(pages.dealsPage.searchFormInput(), searchString);
+    cy.clickSubmitButton();
+
+    pages.dealsPage.dealsTableRows().should('have.length', expectedLength);
+
+    if (expectedLength === 1) {
+      cy.assertText(pages.dealsPage.heading(), `${expectedLength} result for "${searchString}"`);
+    } else {
+      cy.assertText(pages.dealsPage.heading(), `${expectedLength} result for "${searchString}"`);
+    }
+  });
+
+  it('search/filter by ukefDealId - GEF', () => {
+    const gefDeal = ALL_SUBMITTED_DEALS.find(({ dealSnapshot }) => dealSnapshot.dealType === DEAL_TYPE.GEF && dealSnapshot.ukefDealId);
+
+    const searchString = gefDeal.dealSnapshot.ukefDealId;
+
+    const expectedLength = 1;
+
+    cy.keyboardInput(pages.dealsPage.searchFormInput(), searchString);
+    cy.clickSubmitButton();
+
+    pages.dealsPage.dealsTableRows().should('have.length', expectedLength);
+
+    cy.assertText(pages.dealsPage.heading(), `${expectedLength} result for "${searchString}"`);
+  });
+
+  it('search/filter by bank name', () => {
+    const searchString = 'Bank 1';
+
+    cy.keyboardInput(pages.dealsPage.searchFormInput(), searchString);
+    cy.clickSubmitButton();
+
+    const dealWithBank1 = ALL_SUBMITTED_DEALS.filter((deal) => deal.dealSnapshot.bank.name.includes(searchString));
+
+    pages.dealsPage.dealsTableRows().should('have.length', dealWithBank1.length);
+
+    cy.assertText(pages.dealsPage.heading(), `${dealWithBank1.length} results for "${searchString}"`);
+  });
+
+  it('search/filter by supplier name', () => {
+    const searchString = DEAL_WITH_TEST_SUPPLIER_NAME_VARS.submissionDetails['supplier-name'];
+
+    cy.keyboardInput(pages.dealsPage.searchFormInput(), searchString);
+    cy.clickSubmitButton();
+
+    pages.dealsPage.dealsTableRows().should('have.length', 1);
+
+    cy.assertText(pages.dealsPage.heading(), `1 result for "${searchString}"`);
+  });
+
+  it('search/filter by submission type', () => {
+    const searchString = DEAL_WITH_TEST_MIN_SUBMISSION_TYPE_VARS.submissionType;
+
+    cy.keyboardInput(pages.dealsPage.searchFormInput(), searchString);
+    cy.clickSubmitButton();
+
+    pages.dealsPage.dealsTableRows().should('have.length', 1);
+
+    cy.assertText(pages.dealsPage.heading(), `1 result for "${searchString}"`);
+  });
+
+  it('search/filter by buyer name', () => {
+    const searchString = DEAL_WITH_TEST_BUYER_NAME_VARS.submissionDetails['buyer-name'];
+
+    cy.keyboardInput(pages.dealsPage.searchFormInput(), searchString);
+    cy.clickSubmitButton();
+
+    pages.dealsPage.dealsTableRows().should('have.length', 1);
+
+    cy.assertText(pages.dealsPage.heading(), `1 result for "${searchString}"`);
+  });
+
+  it('search/filter by deal stage', () => {
+    // only MIA deals get 'Application' deal stage added.
+    // all other deals used in this e2e spec are either AIN or MIN deals.
+
+    const submittedMiaDeal = ALL_SUBMITTED_DEALS.find(
+      (deal) => deal.dealSnapshot.testId === 'DEAL_WITH_TEST_MIA_SUBMISSION_TYPE' && deal.tfm.stage === 'Application',
+    );
+
+    const searchString = submittedMiaDeal.tfm.stage;
+
+    cy.keyboardInput(pages.dealsPage.searchFormInput(), searchString);
+    cy.clickSubmitButton();
+
+    pages.dealsPage.dealsTableRows().should('have.length', 1);
+
+    cy.assertText(pages.dealsPage.heading(), `1 result for "${searchString}"`);
+  });
+
+  it('search/filter by bond productCode', () => {
+    const searchString = 'BSS';
+
+    const dealsWithBonds = ALL_SUBMITTED_DEALS.filter((deal) => {
+      const { dealSnapshot } = deal;
+
+      if (dealSnapshot.mockFacilities) {
+        if (dealSnapshot.mockFacilities.find((facility) => facility.type === FACILITY_TYPE.BOND)) {
+          return deal;
+        }
+      }
+
+      return null;
+    });
+
+    const expectedLength = dealsWithBonds.length;
+
+    cy.keyboardInput(pages.dealsPage.searchFormInput(), searchString);
+    cy.clickSubmitButton();
+
+    pages.dealsPage.dealsTableRows().should('have.length', expectedLength);
+
+    cy.assertText(pages.dealsPage.heading(), `${expectedLength} results for "${searchString}"`);
+  });
+
+  it('search/filter by loan productCode', () => {
+    const searchString = 'EWCS';
+
+    const expectedLength = 1;
+
+    cy.keyboardInput(pages.dealsPage.searchFormInput(), searchString);
+    cy.clickSubmitButton();
+
+    pages.dealsPage.dealsTableRows().should('have.length', expectedLength);
+
+    cy.assertText(pages.dealsPage.heading(), `${expectedLength} result for "${searchString}"`);
+  });
+
+  it('search/filter by date received in DD/MM/YYYY format', () => {
+    const todayFormatted = format(new Date(), 'dd/MM/yyyy');
+
+    const searchString = todayFormatted;
+
+    // Note: Date received is generated on submission.
+    // all deals in this test are submitted at the same time.
+    const expectedLength = ALL_SUBMITTED_DEALS.length;
+
+    cy.keyboardInput(pages.dealsPage.searchFormInput(), searchString);
+    cy.clickSubmitButton();
+
+    pages.dealsPage.dealsTableRows().should('have.length', expectedLength);
+
+    cy.assertText(pages.dealsPage.heading(), `${expectedLength} results for "${searchString}"`);
+  });
+
+  it('search/filter by date received in DD-MM-YYYY format', () => {
+    const todayFormatted = format(new Date(), 'dd-MM-yyyy');
+
+    const searchString = todayFormatted;
+
+    // Note: Date received is generated on submission.
+    // all deals in this test are submitted at the same time.
+    const expectedLength = ALL_SUBMITTED_DEALS.length;
+
+    cy.keyboardInput(pages.dealsPage.searchFormInput(), searchString);
+    cy.clickSubmitButton();
+
+    pages.dealsPage.dealsTableRows().should('have.length', expectedLength);
+
+    cy.assertText(pages.dealsPage.heading(), `${expectedLength} results for "${searchString}"`);
+  });
+
+  it('updates heading text and does not render any deals when no results are found', () => {
+    const searchString = 'bingo';
+
+    cy.keyboardInput(pages.dealsPage.searchFormInput(), searchString);
+    cy.clickSubmitButton();
+
+    const expectedLength = 0;
+
+    pages.dealsPage.dealsTableRows().should('have.length', expectedLength);
+
+    cy.assertText(pages.dealsPage.heading(), `${expectedLength} results for "${searchString}"`);
+  });
+
+  it('after a search has been performed, clicking `All deals` nav item returns all deals ', () => {
+    const searchString = DEAL_WITH_TEST_BUYER_NAME_VARS.submissionDetails['buyer-name'];
+
+    cy.keyboardInput(pages.dealsPage.searchFormInput(), searchString);
+    cy.clickSubmitButton();
+
+    pages.dealsPage.dealsTableRows().should('have.length', 1);
+
+    // click `all deals` link
+    primaryNavigation.allDealsLink().click();
+    cy.url().should('eq', relative('/deals/0'));
+
+    const TOTAL_DEALS = ALL_SUBMITTED_DEALS.length;
+    pages.dealsPage.dealsTableRows().should('have.length', TOTAL_DEALS);
+  });
+});

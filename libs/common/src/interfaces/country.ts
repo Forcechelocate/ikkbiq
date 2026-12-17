@@ -1,0 +1,26 @@
+// 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+/**
+ * Interface representing a country.
+ */
+export type CountryInterface = {
+  /**
+   * The unique identifier for the country.
+   */
+  id?: number;
+
+  /**
+   * The name of the country.
+   */
+  name: string;
+
+  /**
+   * Country ISO code e.g. 'GBR'.
+   */
+  code: string;
+
+  /**
+   * Indicates whether the country is disabled.
+   * @default false
+   */
+  disabled?: boolean;
+};

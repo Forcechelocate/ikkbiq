@@ -1,0 +1,31 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+const { validationErrorHandler } = require('../../../../helpers/validationErrorHandler.helper');
+
+/**
+ *
+ * @param {string} decision
+ * @returns {object}
+ * Validation function to check if decision has been selected on amendment banks decision
+ * if decision blank, then produces error and returns
+ * if decision, then returns blank error object
+ */
+const amendmentBankDecisionValidation = (decision) => {
+  if (!decision) {
+    const amendmentBankDecisionValidationErrors = [];
+
+    amendmentBankDecisionValidationErrors.push({
+      errRef: 'banksDecision',
+      errMsg: 'Select if the bank wants to proceed or withdraw',
+    });
+
+    const errorsObject = {
+      errors: validationErrorHandler(amendmentBankDecisionValidationErrors),
+    };
+
+    return { errorsObject, amendmentBankDecisionValidationErrors };
+  }
+
+  return { errorsObject: {}, amendmentBankDecisionValidationErrors: [] };
+};
+
+module.exports = { amendmentBankDecisionValidation };

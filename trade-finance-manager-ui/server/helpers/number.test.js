@@ -1,0 +1,12 @@
+// 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+import { increment } from './number';
+
+describe('helpers - number', () => {
+  describe('increment', () => {
+    it('should return incremented number', () => {
+      expect(increment(0)).toEqual(1);
+      expect(increment(1)).toEqual(2);
+      expect(increment(2)).toEqual(3);
+    });
+  });
+});

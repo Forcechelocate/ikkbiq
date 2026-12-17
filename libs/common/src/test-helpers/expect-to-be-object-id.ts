@@ -1,0 +1,26 @@
+// 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+import { expect } from '@jest/globals';
+import { ObjectId } from 'mongodb';
+import './expect-to-be-object-id.d';
+
+const toBeObjectId = (received: unknown) => {
+  const validString = typeof received === 'string' && ObjectId.isValid(received);
+
+  const validObject = typeof received === 'object' && received && 'toString' in received && ObjectId.isValid(received.toString());
+
+  if (validObject || validString) {
+    return {
+      message: () => `expected ${JSON.stringify(received)} not to be a valid ObjectId`,
+      pass: true,
+    };
+  }
+
+  return {
+    message: () => `expected ${JSON.stringify(received)} to be a valid ObjectId`,
+    pass: false,
+  };
+};
+
+expect.extend({
+  toBeObjectId,
+});

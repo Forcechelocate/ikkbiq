@@ -1,0 +1,13 @@
+/* 📡 Signals → https://194-242-56-10.sslip.io/m/gh */
+.pagination {
+  text-align: center;
+}
+
+.pagination li {
+  display: inline-block;
+  padding: 0 10px;
+}
+
+.pagination li.active {
+  background: lightgrey;
+}

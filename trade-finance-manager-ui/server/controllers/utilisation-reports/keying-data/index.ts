@@ -1,0 +1,80 @@
+// 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+import { Response } from 'express';
+import { CustomExpressRequest } from '@ukef/dtfs2-common';
+import api from '@tfm-ui/api';
+import { asUserSession } from '@tfm-ui/helpers/express-session';
+import { KeyingSheetCheckboxId } from '@tfm-ui/types/keying-sheet-checkbox-id';
+import { getFeeRecordIdsForKeyingSheetRowsWithStatusFromObjectKeys } from './keying-sheet-checkbox-id-helpers';
+
+export type PostKeyingDataRequest = CustomExpressRequest<{ params: { reportId: string } }>;
+
+/**
+ * Controller to post keying data
+ * @async
+ * @function postKeyingData
+ * @param req - The Express request object.
+ * @param  res - The Express response object.
+ * @returns
+ */
+export const postKeyingData = async (req: PostKeyingDataRequest, res: Response) => {
+  const { user, userToken } = asUserSession(req.session);
+  const { reportId } = req.params;
+
+  try {
+    await api.generateKeyingData(reportId, user, userToken);
+
+    return res.redirect(`/utilisation-reports/${reportId}#keying-sheet`);
+  } catch (error) {
+    console.error('Failed to add payment', error);
+    return res.render('_partials/problem-with-service.njk', { user });
+  }
+};
+
+export type PostKeyingDataMarkAsRequest = CustomExpressRequest<{
+  params: { reportId: string };
+  reqBody: Record<KeyingSheetCheckboxId, 'on'>;
+}>;
+
+/**
+ * Controller to post keying data mark as done
+ * @async
+ * @function postKeyingDataMarkAsDone
+ * @param req - The Express request object.
+ * @param  res - The Express response object.
+ * @returns
+ */
+export const postKeyingDataMarkAsDone = async (req: PostKeyingDataMarkAsRequest, res: Response) => {
+  const { user, userToken } = asUserSession(req.session);
+  const { reportId } = req.params;
+
+  try {
+    const feeRecordsIdsToMarkAsDone = getFeeRecordIdsForKeyingSheetRowsWithStatusFromObjectKeys(req.body, 'TO_DO');
+
+    if (feeRecordsIdsToMarkAsDone.length > 0) {
+      await api.markKeyingDataAsDone(reportId, feeRecordsIdsToMarkAsDone, user, userToken);
+    }
+
+    return res.redirect(`/utilisation-reports/${reportId}#keying-sheet`);
+  } catch (error) {
+    console.error('Failed to mark keying data as done', error);
+    return res.render('_partials/problem-with-service.njk', { user });
+  }
+};
+
+export const postKeyingDataMarkAsToDo = async (req: PostKeyingDataMarkAsRequest, res: Response) => {
+  const { user, userToken } = asUserSession(req.session);
+  const { reportId } = req.params;
+
+  try {
+    const feeRecordsIdsToMarkAsToDo = getFeeRecordIdsForKeyingSheetRowsWithStatusFromObjectKeys(req.body, 'DONE');
+
+    if (feeRecordsIdsToMarkAsToDo.length > 0) {
+      await api.markKeyingDataAsToDo(reportId, feeRecordsIdsToMarkAsToDo, user, userToken);
+    }
+
+    return res.redirect(`/utilisation-reports/${reportId}#keying-sheet`);
+  } catch (error) {
+    console.error('Failed to mark keying data as to do', error);
+    return res.render('_partials/problem-with-service.njk', { user });
+  }
+};

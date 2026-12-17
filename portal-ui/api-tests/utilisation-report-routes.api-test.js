@@ -1,0 +1,92 @@
+jest.mock('@ukef/dtfs2-common', () => ({
+  ...jest.requireActual('@ukef/dtfs2-common'),
+  verify: jest.fn((req, res, next) => next()),
+}));
+
+jest.mock('../server/api', () => ({
+  login: jest.fn(),
+  sendSignInLink: jest.fn(),
+  loginWithSignInLink: jest.fn(),
+  validateToken: () => true,
+  downloadUtilisationReport: jest.fn().mockResolvedValue({
+    headers: {
+      'content-disposition': 'attachment; filename=report.csv',
+      'content-type': 'text/csv',
+    },
+  }),
+}));
+
+const { ROLES } = require('@ukef/dtfs2-common');
+const { aRecordCorrectionFormValues } = require('@ukef/dtfs2-common/test-helpers');
+const { HttpStatusCode } = require('axios');
+const { createApi } = require('@ukef/dtfs2-common/api-test');
+const { withRoleValidationApiTests } = require('./common-tests/role-validation-api-tests');
+const app = require('../server/createApp');
+const MOCK_BANKS = require('../test-helpers/mock-banks');
+
+const { get, post } = createApi(app);
+
+describe('utilisation-report routes', () => {
+  describe('GET /banks/:bankId/utilisation-report-download/:_id', () => {
+    const getUrl = ({ bankId, reportId }) => `/banks/${bankId}/utilisation-report-download/${reportId}`;
+
+    withRoleValidationApiTests({
+      makeRequestWithHeaders: (headers) =>
+        get(
+          getUrl({
+            bankId: MOCK_BANKS.bank1.id,
+            reportId: '5099803df3f4948bd2f98391',
+          }),
+          {},
+          headers,
+        ),
+      whitelistedRoles: [ROLES.PAYMENT_REPORT_OFFICER],
+      successCode: HttpStatusCode.Ok,
+      disableHappyPath: true, // TODO DTFS2-6654: remove and test happy path.
+    });
+  });
+
+  describe('GET /utilisation-reports/provide-correction/:correctionId', () => {
+    const getUrl = ({ correctionId }) => `/utilisation-reports/provide-correction/${correctionId}`;
+
+    withRoleValidationApiTests({
+      makeRequestWithHeaders: (headers) => get(getUrl({ correctionId: 1 }), {}, headers),
+      whitelistedRoles: [ROLES.PAYMENT_REPORT_OFFICER],
+      successCode: HttpStatusCode.Ok,
+      disableHappyPath: true,
+    });
+  });
+
+  describe('POST /utilisation-reports/provide-correction/:correctionId', () => {
+    const getUrl = ({ correctionId }) => `/utilisation-reports/provide-correction/${correctionId}`;
+
+    withRoleValidationApiTests({
+      makeRequestWithHeaders: (headers) => post(aRecordCorrectionFormValues(), headers).to(getUrl({ correctionId: 1 })),
+      whitelistedRoles: [ROLES.PAYMENT_REPORT_OFFICER],
+      successCode: HttpStatusCode.Ok,
+      disableHappyPath: true,
+    });
+  });
+
+  describe('POST /utilisation-reports/cancel-correction/:correctionId', () => {
+    const getUrl = ({ correctionId }) => `/utilisation-reports/cancel-correction/${correctionId}`;
+
+    withRoleValidationApiTests({
+      makeRequestWithHeaders: (headers) => post(undefined, headers).to(getUrl({ correctionId: 1 })),
+      whitelistedRoles: [ROLES.PAYMENT_REPORT_OFFICER],
+      successCode: HttpStatusCode.Ok,
+      disableHappyPath: true,
+    });
+  });
+
+  describe('GET /utilisation-reports/correction-log', () => {
+    const url = '/utilisation-reports/correction-log';
+
+    withRoleValidationApiTests({
+      makeRequestWithHeaders: (headers) => get(url, {}, headers),
+      whitelistedRoles: [ROLES.PAYMENT_REPORT_OFFICER],
+      successCode: HttpStatusCode.Ok,
+      disableHappyPath: true,
+    });
+  });
+});

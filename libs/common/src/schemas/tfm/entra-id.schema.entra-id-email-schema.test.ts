@@ -1,0 +1,12 @@
+// 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+import { withEntraIdEmailSchemaTests } from '@ukef/test-helpers/schemas';
+import { ENTRA_ID_EMAIL_SCHEMA } from './entra-id-email.schema';
+
+describe('entra-id.schema', () => {
+  withEntraIdEmailSchemaTests({
+    schema: ENTRA_ID_EMAIL_SCHEMA,
+    getTestObjectWithUpdatedParameter: (newValue: unknown) => newValue,
+    getUpdatedParameterFromParsedTestObject: (data) => data,
+    options: { isOptional: false },
+  });
+});

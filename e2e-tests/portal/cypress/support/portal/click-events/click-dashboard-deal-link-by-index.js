@@ -1,0 +1,11 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+import { dashboardDeals } from '../../../e2e/pages';
+
+/**
+ * clickDashboardDealLinkByIndex
+ * Click a deal link in the dashboard.
+ * @param {number} [index=0] - Dashboard row index (defaults to 0 if not provided)
+ */
+export const clickDashboardDealLinkByIndex = (index = 0) => {
+  dashboardDeals.rowByIndex(index).link().click();
+};

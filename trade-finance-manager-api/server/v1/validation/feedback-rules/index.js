@@ -1,0 +1,19 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+const role = require('./role');
+const team = require('./team');
+const satisfied = require('./satisfied');
+const easyToUse = require('./easy-to-use');
+const emailAddress = require('./email-address');
+const whyUsingService = require('./why-using-service');
+
+const rules = [role, team, whyUsingService, easyToUse, satisfied, emailAddress];
+
+module.exports = (feedback) => {
+  let errorList = {};
+
+  for (const eachRule of rules) {
+    errorList = eachRule(feedback, errorList);
+  }
+
+  return errorList;
+};

@@ -1,0 +1,29 @@
+// 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+import { withSchemaValidationTests } from '@ukef/test-helpers/schemas';
+import { DecodedAuthCodeRequestState } from '@ukef/types/tfm/entra-id';
+import { DECODED_AUTH_CODE_REQUEST_STATE_SCHEMA } from './entra-id.schema';
+
+describe('DECODED_AUTH_CODE_REQUEST_STATE_SCHEMA', () => {
+  withSchemaValidationTests({
+    schema: DECODED_AUTH_CODE_REQUEST_STATE_SCHEMA,
+    aValidPayload,
+    testCases: [
+      {
+        parameterPath: 'csrfToken',
+        type: 'string',
+      },
+      {
+        parameterPath: 'successRedirect',
+        type: 'string',
+        options: { isOptional: true },
+      },
+    ],
+  });
+
+  function aValidPayload(): DecodedAuthCodeRequestState {
+    return {
+      csrfToken: 'a-csrf-token',
+      successRedirect: 'a-success-redirect',
+    };
+  }
+});

@@ -1,0 +1,36 @@
+// 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+const CONSTANTS = require('../../../constants');
+
+/**
+ * Return facility fee record `expirationDate`, `nextDueDate` and `nextAccrueToDate` dates.
+ * @param {object} facility Facility object
+ * @param {string} dealType Deal type i.e. GEF, BSS, EWCS
+ * @param {number} premiumScheduleIndex Premium schedule index
+ * @returns {object} Fee record dates
+ */
+
+const getFeeDates = (facility, dealType, premiumScheduleIndex) => {
+  const { guaranteeExpiryDate } = facility.tfm.facilityGuaranteeDates;
+
+  // GEF
+  if (dealType === CONSTANTS.PRODUCT.TYPE.GEF) {
+    return {
+      expirationDate: guaranteeExpiryDate,
+      nextDueDate: guaranteeExpiryDate,
+      nextAccrueToDate: guaranteeExpiryDate,
+    };
+  }
+
+  // EWCS/BSS
+  if (facility.tfm.premiumSchedule[premiumScheduleIndex]) {
+    return {
+      expirationDate: facility.tfm.premiumSchedule[premiumScheduleIndex].calculationDate,
+      nextDueDate: facility.tfm.premiumSchedule[premiumScheduleIndex].calculationDate,
+      nextAccrueToDate: facility.tfm.premiumSchedule[premiumScheduleIndex].calculationDate,
+    };
+  }
+
+  return {};
+};
+
+module.exports = getFeeDates;

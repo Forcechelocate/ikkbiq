@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" class="govuk-template govuk-template--rebranded">
+  <head>
+    <meta charset="utf-8"/>
+    <title>
+      {% block pageTitle %}{% endblock %} - UK Export Finance
+    </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1d70b8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <link rel="shortcut icon" sizes="16x16 32x32 48x48" href="/assets/rebrand/images/govuk-icon-mask.svg" type="image/x-icon"/>
+    <link rel="icon" sizes="48x48" href="/assets/rebrand/images/favicon.ico">
+    <link rel="icon" sizes="any" href="/assets/rebrand/images/favicon.svg" type="image/svg+xml">
+    <link rel="mask-icon" href="/assets/rebrand/images/govuk-icon-mask.svg" color="#1d70b8">
+    <link rel="apple-touch-icon" href="/assets/rebrand/images/govuk-icon-180.png">
+    <link rel="stylesheet" href="/gef/assets/css/styles.css"/>
+    <meta property="og:image" content="/assets/rebrand/images/govuk-opengraph-image.png">
+    <link rel="manifest" href="/assets/rebrand/manifest.json">
+
+    {% block head %}{% endblock %}
+  </head>
+
+  <body class="govuk-template__body govuk-body">
+
+    <script
+      src="/assets/js/jsEnabled.js"
+      type="module"
+      integrity="sha512-O546HgQDZqMaRX/qgAEzkTWV1U7AyGwmX4hmR21EUH3JTSw/axxt+UIPhPUOVAzdmX4FUOHEpk8O48iy+vCGBQ==" crossorigin="anonymous">
+    </script>
+
+    {% include "includes/header.njk" %}
+    {% include "includes/beta-banner.njk" %}
+
+    <div class="govuk-width-container">
+      <main class="govuk-main-wrapper govuk-main-wrapper--auto-spacing" id="main-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+
+    {% include "includes/footer.njk" %}
+
+    <script
+      src="/assets/js/main.js"
+      type="module"
+      integrity="sha512-lCZxk0AeWok8xYCn1xtyjUU/VZuxlqazzCDYyjzmYjaUReXyx4IylURV9b8p/F1+QdbCcWY65tx+/y5D3g78kg=="
+      crossorigin="anonymous">
+    </script>
+
+    <script
+      src="/assets/js/govukFrontend.js"
+      type="module"
+      integrity="sha512-E5s1Jh+Lijujvt+xMchui1PdoaSj+/jdosLV8IWFb2Sf0NJ1nQgOoH4WsR0cXnGstKN/B6+TeWpqE2q2qOdA7A=="
+      crossorigin="anonymous">
+    </script>
+
+    <script
+      src="/assets/js/mojFrontend.js"
+      type="module"
+      integrity="sha512-ASkdnOg3AR3UHi4u6hSa3AwbaMM4dLBH0306zKc26bUNqHzpsd9b0WhBRyWJlnP1le4kxDAZBmF/2yKyKNjPhg=="
+      crossorigin="anonymous">
+    </script>
+
+    <script
+      src="/assets/js/mojFilters.js"
+      type="module"
+      integrity="sha512-ByfzBGRfJ1AM3hcN4bl0gILRnr3l9IDe8Um0poccVZ5qEfTpNj5r+rbYXQlEk1tL6zTdrIS2U77Kt4Jxi78Usw=="
+      crossorigin="anonymous">
+    </script>
+
+    <script
+      src="/assets/js/disableFormSubmitOnSubmission.js"
+      type="module"
+      integrity="sha512-mf1ibQA5lxNaMb/56mmj17voBUxRrxo3kx1vtkPz9+vGGookm+vqn8a/5l1fuu2exmAOaz1pLxxoMVZJAlYrFw=="
+      crossorigin="anonymous">
+    </script>
+
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

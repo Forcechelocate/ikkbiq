@@ -1,0 +1,40 @@
+// 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+import { RECORD_CORRECTION_REASON } from '@ukef/constants';
+import { FeeRecordCorrectionRequestTransientFormDataEntity } from '@ukef/sql-db-entities';
+import { RecordCorrectionRequestTransientFormData } from '@ukef/types';
+
+export class FeeRecordCorrectionRequestTransientFormDataEntityMockBuilder {
+  private readonly transientFormData: FeeRecordCorrectionRequestTransientFormDataEntity;
+
+  public constructor() {
+    const data = new FeeRecordCorrectionRequestTransientFormDataEntity();
+
+    data.userId = 'abc123';
+    data.feeRecordId = 123;
+    data.formData = {
+      reasons: [RECORD_CORRECTION_REASON.REPORTED_CURRENCY_INCORRECT],
+      additionalInfo: 'some more information',
+    };
+
+    this.transientFormData = data;
+  }
+
+  public withUserId(userId: string): FeeRecordCorrectionRequestTransientFormDataEntityMockBuilder {
+    this.transientFormData.userId = userId;
+    return this;
+  }
+
+  public withFeeRecordId(feeRecordId: number): FeeRecordCorrectionRequestTransientFormDataEntityMockBuilder {
+    this.transientFormData.feeRecordId = feeRecordId;
+    return this;
+  }
+
+  public withFormData(formData: RecordCorrectionRequestTransientFormData): FeeRecordCorrectionRequestTransientFormDataEntityMockBuilder {
+    this.transientFormData.formData = formData;
+    return this;
+  }
+
+  public build(): FeeRecordCorrectionRequestTransientFormDataEntity {
+    return this.transientFormData;
+  }
+}

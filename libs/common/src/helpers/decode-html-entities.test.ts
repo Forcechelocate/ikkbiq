@@ -1,0 +1,32 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+import { decodeHtmlEntities } from './decode-html-entities';
+
+describe('decodeHtmlEntities', () => {
+  it('should return undefined when input is undefined', () => {
+    // Act
+    const result = decodeHtmlEntities();
+
+    // Assert
+    expect(result).toBeUndefined();
+  });
+
+  it('should return empty string when input is empty string', () => {
+    // Act
+    const result = decodeHtmlEntities('');
+
+    // Assert
+    expect(result).toEqual('');
+  });
+
+  it('should decode a string containing HTML entities', () => {
+    // Arrange
+    const input = '7 &lt; 77 &amp; some other information&#33;';
+    const expected = '7 < 77 & some other information!';
+
+    // Act
+    const result = decodeHtmlEntities(input);
+
+    // Assert
+    expect(result).toEqual(expected);
+  });
+});
