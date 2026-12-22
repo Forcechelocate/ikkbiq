@@ -12,7 +12,7 @@ ARG MICROSERVICE=dtfs-central-api
 # 1. BUILD
 ###################
 
-FROM node:24.22.1-alpine3.24 AS build
+FROM node:26.15.1-alpine3.24 AS build
 
 # Shell
 SHELL ["/bin/sh", "-c"]
@@ -56,7 +56,7 @@ RUN npm ci --omit=dev --ignore-scripts --workspace=${MICROSERVICE}
 # 2. PRODUCTION
 ###################
 
-FROM node:24.22.1-alpine3.24 AS production
+FROM node:26.15.1-alpine3.24 AS production
 
 # Shell
 SHELL ["/bin/sh", "-c"]
